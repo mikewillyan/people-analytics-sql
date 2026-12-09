@@ -2,9 +2,9 @@
   <a href="./README.md">🇺🇸 English</a> | <strong>🇧🇷🇵🇹 Português</strong>
 </div>
 
-# People Analytics: Funil de Recrutamento, SLA de Contratação & Coortes de Retenção
+# People Analytics: Funil de Recrutamento, SLA de Contratação & Retenção (Cohorts)
 
-**Projeto Avançado de SQL Analytics (PostgreSQL / DuckDB)** | `SQL (CTEs • Window Functions • Views • Coortes)` • `People Analytics`
+**Projeto Avançado de SQL Analytics (PostgreSQL / DuckDB)** | `SQL (CTEs • Window Functions • Views • Cohorts)` • `People Analytics`
 
 ---
 
@@ -13,9 +13,9 @@
 Times em crescimento nas áreas de Tecnologia e Operações enfrentam três gargalos interligados:
 1. **Funil de Recrutamento Opaco:** falta de visibilidade etapa a etapa sobre onde candidatos qualificados são reprovados ou ficam travados.
 2. **Desvios de SLA & Sobrecarga de Recrutadores:** sem acompanhamento padronizado entre ~25 recrutadores, áreas de alto volume estouram o prazo de contratação (*Time-to-Fill*) em vagas técnicas críticas.
-3. **Turnover Precoce (Coortes de 3, 6 e 12 meses):** contratar rápido sem monitorar retenção pós-contratação e perfil comportamental gera rotatividade cara no primeiro ano.
+3. **Rotatividade Precoce (3, 6 e 12 meses):** contratar rápido sem acompanhar a retenção pós-contratação e o alinhamento comportamental gera perdas caras no primeiro ano.
 
-Este projeto analisa **1.800 requisições**, **22.480 candidaturas**, **49.087 transições de etapa** e **1.455 contratações** (`2023–2025`) com **SQL Avançado** para diagnosticar gargalos, avaliar SLAs e mapear drivers de retenção.
+Este projeto analisa **1.800 requisições**, **22.480 candidaturas**, **49.087 transições de etapa** e **1.455 contratações** (`2023–2025`) com **SQL Avançado** para diagnosticar gargalos, avaliar SLAs e mapear os principais fatores de retenção.
 
 ---
 
@@ -23,8 +23,8 @@ Este projeto analisa **1.800 requisições**, **22.480 candidaturas**, **49.087 
 
 ### 1. Funil de Recrutamento Ponta a Ponta
 ![Funil de Recrutamento Ponta a Ponta](./assets/chart_01_recruitment_funnel.png)
-- **Achado:** De `22.480` candidatos triados, `1.455` (`6,5%`) foram contratados. A **Triagem** filtra `52,5%` dos inscritos (`47,5%` avançam), enquanto a **Entrevista Técnica** gera o maior atraso em *Data & BI* e *Engineering* (mediana de `9,0` dias na etapa vs. `5,0–6,0` dias nas demais), e candidatos via **Referral** chegam à etapa técnica em `27,99%` dos casos (vs. `17,63%–17,97%` em job boards/LinkedIn).
-- **Ação Recomendada:** Padronizar *scorecards* de pré-triagem antes da Entrevista Técnica e expandir o programa de **Indicação (Referral)** para vagas de *Data & BI* e *Engineering*.
+- **Achado:** De `22.480` candidaturas registradas no início do funil, `1.455` (`6,5%`) resultaram em contratação. A **Triagem** filtra `52,5%` dos inscritos (`47,5%` avançam), enquanto a **Entrevista Técnica** gera o maior atraso em *Data & BI* e *Engineering* (mediana de `9,0` dias na etapa vs. `5,0–6,0` dias nas demais), e candidatos via **Indicação (Referral)** chegam à etapa técnica em `27,99%` dos casos (vs. `17,63%–17,97%` em portais de vagas e LinkedIn).
+- **Ação Recomendada:** Padronizar os critérios de avaliação na pré-triagem antes da Entrevista Técnica e ampliar o programa de **Indicação (Referral)** para vagas de *Data & BI* e *Engineering*.
 
 <details>
 <summary>🔍 Ver Query SQL — Funil de Recrutamento & Conversão por Etapa</summary>
@@ -61,10 +61,10 @@ ORDER BY stage_order;
 
 ---
 
-### 2. Aderência a SLA & Carga por Recrutador
-![Aderência a SLA por Família de Cargo](./assets/chart_02_sla_adherence.png)
-- **Achado:** *Commercial (Sales)* (`68,2%` de aderência ao SLA) e *Corporate* (`63,7%`) lideram o SLA, enquanto **Engineering (`29,3%`)** e **Data & BI (`30,9%`)** ficam muito abaixo da meta. A segmentação por quartis (`NTILE(4)`) mostra recrutadores do quartil superior gerenciando `130–194` vagas (`€4,7M–€6,8M` em orçamento) com `46%–52%` de aderência.
-- **Ação Recomendada:** Rebalancear o limite de vagas abertas para recrutadores em `NTILE(4) = 1` e criar bancas técnicas dedicadas para *Engineering* e *Data & BI*.
+### 2. Aderência ao SLA & Carga por Recrutador
+![Aderência ao SLA por Família de Cargo](./assets/chart_02_sla_adherence.png)
+- **Achado:** *Commercial (Sales)* (`68,2%` de aderência ao SLA) e *Corporate* (`63,7%`) lideram o cumprimento de prazo, enquanto **Engineering (`29,3%`)** e **Data & BI (`30,9%`)** ficam bem abaixo da média da empresa (`46,7%`). A análise por quartis de volume mostra que recrutadores sobrecarregados (`130–194` vagas acumuladas, gerenciando `€4,7M–€6,8M` em orçamento) entregam apenas `46%–52%` de aderência ao SLA.
+- **Ação Recomendada:** Definir um teto de vagas simultâneas para os recrutadores mais sobrecarregados (quartil superior, acima de `130` vagas) e estruturar painéis de avaliação técnica dedicados para agilizar as contratações de *Engineering* e *Data & BI*.
 
 <details>
 <summary>🔍 Ver Query SQL — Aderência ao SLA por Família de Cargo</summary>
@@ -104,13 +104,13 @@ ORDER BY sla_adherence_pct ASC;
 
 ---
 
-### 3. Coortes de Retenção (3, 6 e 12 Meses) & Perfil Comportamental
-![Coortes Trimestrais de Retenção](./assets/chart_03_retention_cohorts.png)
-- **Achado:** Nas coortes maduras (`2023–2024`), a **retenção em 3 meses** varia entre `88%–97%`, em **6 meses** entre `83%–92%` e em **12 meses** entre `76%–86%`. Por família de cargo, **Data & BI lidera a retenção em 12 meses (`84,50%`)**, enquanto **Field Operations tem a menor (`76,50%`)**. Contratações via *Referral* com perfil `Execution-Driven` (`89,47%` em 12m, nota `3,99` em 90d) e `Analytical` (`88,57%`, nota `3,88`) apresentam os melhores resultados.
-- **Ação Recomendada:** Implementar *check-ins* estruturados de onboarding nos dias `60` e `120` para *Field Operations* e alinhar critérios de perfil comportamental já na entrevista de RH.
+### 3. Retenção por Safra de Contratação (3, 6 e 12 Meses) & Perfil Comportamental
+![Retenção Trimestral por Safra de Contratação](./assets/chart_03_retention_cohorts.png)
+- **Achado:** Entre os grupos de contratação (*cohorts*) já consolidados (`2023–2024`), a **retenção em 3 meses** varia entre `88%–97%`, em **6 meses** entre `83%–92%` e em **12 meses** entre `76%–86%`. Por área, **Data & BI lidera a retenção em 12 meses (`84,50%`)**, enquanto **Field Operations tem a menor (`76,50%`)**. Contratações via *Indicação (Referral)* com perfil `Execution-Driven` (`89,47%` em 12m, nota `3,99` em 90d) e `Analytical` (`88,57%`, nota `3,88`) apresentam os melhores resultados.
+- **Ação Recomendada:** Implementar acompanhamentos estruturados de integração (*onboarding*) nos dias `60` e `120` para *Field Operations* e incluir critérios de alinhamento comportamental já na entrevista de RH.
 
 <details>
-<summary>🔍 Ver Query SQL — Coortes de Retenção de 3, 6 e 12 Meses</summary>
+<summary>🔍 Ver Query SQL — Retenção por Cohort de 3, 6 e 12 Meses</summary>
 
 ```sql
 WITH employee_tenure AS (
@@ -147,8 +147,8 @@ ORDER BY hire_cohort_quarter;
 | Script SQL | Técnicas & Lógica de Negócio |
 | :--- | :--- |
 | [`01_funnel_and_bottlenecks.sql`](./sql/01_funnel_and_bottlenecks.sql) | **CTEs** encadeadas, `FIRST_VALUE()`, `LAG()` para conversão etapa a etapa, `PERCENTILE_CONT(0.5)` para mediana de tempo, `SUM() OVER (PARTITION BY ...)` |
-| [`02_hiring_sla_and_recruiters.sql`](./sql/02_hiring_sla_and_recruiters.sql) | Cálculo de variância de SLA, **Scorecard 1-on-1 de Recrutadores**, quartis com `NTILE(4)`, ranking com `DENSE_RANK()` |
-| [`03_retention_cohorts.sql`](./sql/03_retention_cohorts.sql) | **Coortes de 3, 6 e 12 meses** com elegibilidade temporal (`observable_days >= 90/180/365`), aritmética de datas e segmentação multidimensional |
+| [`02_hiring_sla_and_recruiters.sql`](./sql/02_hiring_sla_and_recruiters.sql) | Cálculo de variância de SLA, avaliação de desempenho de recrutadores, quartis com `NTILE(4)`, ranking com `DENSE_RANK()` |
+| [`03_retention_cohorts.sql`](./sql/03_retention_cohorts.sql) | Análise de **retenção em 3, 6 e 12 meses** com elegibilidade temporal (`observable_days >= 90/180/365`), aritmética de datas e segmentação multidimensional |
 | [`04_analytical_views.sql`](./sql/04_analytical_views.sql) | Views reutilizáveis para BI (`vw_recruitment_funnel_summary`, `vw_recruiter_sla_scorecard`, `vw_retention_cohort_matrix`) |
 
 - **Dicionário de Dados:** [`docs/data_dictionary.md`](./docs/data_dictionary.md)

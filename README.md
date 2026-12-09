@@ -64,7 +64,7 @@ ORDER BY stage_order;
 ### 2. Hiring SLA Adherence & Recruiter Workload
 ![Hiring SLA Adherence by Role Family](./assets/chart_02_sla_adherence.png)
 - **Finding:** *Commercial (Sales)* (`68.2%` SLA adherence) and *Corporate* (`63.7%`) lead SLA performance, whereas **Engineering (`29.3%`)** and **Data & BI (`30.9%`)** severely miss their targets. `NTILE(4)` workload analysis shows top-quartile recruiters managing `130–194` requisitions (`€4.7M–€6.8M` in compensation budget) average `46%–52%` SLA adherence.
-- **Recommended Action:** Rebalance requisition caps for `NTILE(4) = 1` recruiters and introduce fast-track technical panels for *Engineering* and *Data & BI*.
+- **Recommended Action:** Set concurrent requisition caps for overloaded recruiters (top workload quartile, `130+` requisitions) and establish dedicated technical interview panels to accelerate *Engineering* and *Data & BI* hiring.
 
 <details>
 <summary>🔍 View SQL Query — Hiring SLA Adherence by Role Family</summary>
