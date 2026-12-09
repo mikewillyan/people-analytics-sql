@@ -146,9 +146,9 @@ ORDER BY hire_cohort_quarter;
 
 | SQL Script | Key Techniques & Business Logic |
 | :--- | :--- |
-| [`02_funnel_and_bottlenecks.sql`](./sql/02_funnel_and_bottlenecks.sql) | Chained **CTEs**, `FIRST_VALUE()`, `LAG()` step conversion, `PERCENTILE_CONT(0.5)` median stage dwell time, `SUM() OVER (PARTITION BY ...)` drop-off share |
-| [`03_hiring_sla_and_recruiters.sql`](./sql/03_hiring_sla_and_recruiters.sql) | SLA variance calculation, **1-on-1 Recruiter Scorecard**, `NTILE(4)` workload quartiles, `DENSE_RANK()` SLA ranking |
-| [`04_retention_cohorts.sql`](./sql/04_retention_cohorts.sql) | **3-, 6-, and 12-month cohort** eligibility gates (`observable_days >= 90/180/365`), date arithmetic, multi-dimensional channel & behavioral segmentation |
-| [`05_analytical_views.sql`](./sql/05_analytical_views.sql) | Reusable BI Views (`vw_recruitment_funnel_summary`, `vw_recruiter_sla_scorecard`, `vw_retention_cohort_matrix`) |
+| [`01_funnel_and_bottlenecks.sql`](./sql/01_funnel_and_bottlenecks.sql) | Chained **CTEs**, `FIRST_VALUE()`, `LAG()` step conversion, `PERCENTILE_CONT(0.5)` median stage dwell time, `SUM() OVER (PARTITION BY ...)` drop-off share |
+| [`02_hiring_sla_and_recruiters.sql`](./sql/02_hiring_sla_and_recruiters.sql) | SLA variance calculation, **1-on-1 Recruiter Scorecard**, `NTILE(4)` workload quartiles, `DENSE_RANK()` SLA ranking |
+| [`03_retention_cohorts.sql`](./sql/03_retention_cohorts.sql) | **3-, 6-, and 12-month cohort** eligibility gates (`observable_days >= 90/180/365`), date arithmetic, multi-dimensional channel & behavioral segmentation |
+| [`04_analytical_views.sql`](./sql/04_analytical_views.sql) | Reusable BI Views (`vw_recruitment_funnel_summary`, `vw_recruiter_sla_scorecard`, `vw_retention_cohort_matrix`) |
 
 - **Data Dictionary:** [`docs/data_dictionary.md`](./docs/data_dictionary.md)

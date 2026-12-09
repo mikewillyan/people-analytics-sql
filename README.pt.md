@@ -146,9 +146,9 @@ ORDER BY hire_cohort_quarter;
 
 | Script SQL | Técnicas & Lógica de Negócio |
 | :--- | :--- |
-| [`02_funnel_and_bottlenecks.sql`](./sql/02_funnel_and_bottlenecks.sql) | **CTEs** encadeadas, `FIRST_VALUE()`, `LAG()` para conversão etapa a etapa, `PERCENTILE_CONT(0.5)` para mediana de tempo, `SUM() OVER (PARTITION BY ...)` |
-| [`03_hiring_sla_and_recruiters.sql`](./sql/03_hiring_sla_and_recruiters.sql) | Cálculo de variância de SLA, **Scorecard 1-on-1 de Recrutadores**, quartis com `NTILE(4)`, ranking com `DENSE_RANK()` |
-| [`04_retention_cohorts.sql`](./sql/04_retention_cohorts.sql) | **Coortes de 3, 6 e 12 meses** com elegibilidade temporal (`observable_days >= 90/180/365`), aritmética de datas e segmentação multidimensional |
-| [`05_analytical_views.sql`](./sql/05_analytical_views.sql) | Views reutilizáveis para BI (`vw_recruitment_funnel_summary`, `vw_recruiter_sla_scorecard`, `vw_retention_cohort_matrix`) |
+| [`01_funnel_and_bottlenecks.sql`](./sql/01_funnel_and_bottlenecks.sql) | **CTEs** encadeadas, `FIRST_VALUE()`, `LAG()` para conversão etapa a etapa, `PERCENTILE_CONT(0.5)` para mediana de tempo, `SUM() OVER (PARTITION BY ...)` |
+| [`02_hiring_sla_and_recruiters.sql`](./sql/02_hiring_sla_and_recruiters.sql) | Cálculo de variância de SLA, **Scorecard 1-on-1 de Recrutadores**, quartis com `NTILE(4)`, ranking com `DENSE_RANK()` |
+| [`03_retention_cohorts.sql`](./sql/03_retention_cohorts.sql) | **Coortes de 3, 6 e 12 meses** com elegibilidade temporal (`observable_days >= 90/180/365`), aritmética de datas e segmentação multidimensional |
+| [`04_analytical_views.sql`](./sql/04_analytical_views.sql) | Views reutilizáveis para BI (`vw_recruitment_funnel_summary`, `vw_recruiter_sla_scorecard`, `vw_retention_cohort_matrix`) |
 
 - **Dicionário de Dados:** [`docs/data_dictionary.md`](./docs/data_dictionary.md)
