@@ -59,7 +59,7 @@ SELECT
     avg_time_to_fill_days,
     sla_adherence_pct,
     filled_budget_eur,
-    NTILE(4) OVER (ORDER BY total_reqs_assigned DESC)   AS workload_quartile,
-    DENSE_RANK() OVER (ORDER BY sla_adherence_pct DESC) AS sla_rank
+    NTILE(4) OVER (ORDER BY total_reqs_assigned DESC)              AS workload_quartile,
+    DENSE_RANK() OVER (ORDER BY sla_adherence_pct DESC NULLS LAST) AS sla_rank
 FROM recruiter_stats
-ORDER BY sla_adherence_pct DESC;
+ORDER BY sla_adherence_pct DESC NULLS LAST;

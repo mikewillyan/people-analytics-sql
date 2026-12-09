@@ -1,17 +1,21 @@
-WITH employee_tenure AS (
+WITH params AS (
+    SELECT DATE '2025-12-31' AS as_of_date
+),
+employee_tenure AS (
     SELECT
         e.employee_id,
         DATE_TRUNC('quarter', e.hire_date)::DATE                      AS hire_cohort_quarter,
         e.hire_date,
         e.termination_date,
-        COALESCE(e.termination_date, DATE '2025-12-31') - e.hire_date AS tenure_days,
-        DATE '2025-12-31' - e.hire_date                               AS observable_days,
+        COALESCE(e.termination_date, p.as_of_date) - e.hire_date      AS tenure_days,
+        p.as_of_date - e.hire_date                                    AS observable_days,
         e.behavioral_profile,
         e.performance_rating_90d,
         a.source_channel,
         r.role_family,
         r.region
     FROM fact_employees e
+    CROSS JOIN params p
     JOIN fact_applications a ON e.application_id = a.application_id
     JOIN dim_requisitions r  ON e.req_id = r.req_id
 )
@@ -38,18 +42,23 @@ SELECT
     ) AS retention_12m_pct
 FROM employee_tenure
 GROUP BY hire_cohort_quarter
+HAVING SUM(CASE WHEN observable_days >= 90 THEN 1 ELSE 0 END) >= 20
 ORDER BY hire_cohort_quarter;
 
 
-WITH emp_enriched AS (
+WITH params AS (
+    SELECT DATE '2025-12-31' AS as_of_date
+),
+emp_enriched AS (
     SELECT
         e.employee_id,
         a.source_channel,
         e.behavioral_profile,
         e.performance_rating_90d,
-        COALESCE(e.termination_date, DATE '2025-12-31') - e.hire_date AS tenure_days,
-        DATE '2025-12-31' - e.hire_date                               AS observable_days
+        COALESCE(e.termination_date, p.as_of_date) - e.hire_date AS tenure_days,
+        p.as_of_date - e.hire_date                               AS observable_days
     FROM fact_employees e
+    CROSS JOIN params p
     JOIN fact_applications a ON e.application_id = a.application_id
 )
 SELECT
@@ -67,15 +76,19 @@ GROUP BY source_channel, behavioral_profile
 ORDER BY retention_12m_pct DESC;
 
 
-WITH emp_role AS (
+WITH params AS (
+    SELECT DATE '2025-12-31' AS as_of_date
+),
+emp_role AS (
     SELECT
         r.role_family,
         r.region,
-        COALESCE(e.termination_date, DATE '2025-12-31') - e.hire_date AS tenure_days,
-        DATE '2025-12-31' - e.hire_date                               AS observable_days
+        COALESCE(e.termination_date, p.as_of_date) - e.hire_date AS tenure_days,
+        p.as_of_date - e.hire_date                               AS observable_days
     FROM fact_employees e
+    CROSS JOIN params p
     JOIN dim_requisitions r ON e.req_id = r.req_id
-    WHERE DATE '2025-12-31' - e.hire_date >= 365
+    WHERE p.as_of_date - e.hire_date >= 365
 )
 SELECT
     role_family,

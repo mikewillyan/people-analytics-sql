@@ -113,13 +113,17 @@ ORDER BY sla_adherence_pct ASC;
 <summary>🔍 Ver Query SQL — Retenção por Cohort de 3, 6 e 12 Meses</summary>
 
 ```sql
-WITH employee_tenure AS (
+WITH params AS (
+    SELECT DATE '2025-12-31' AS as_of_date
+),
+employee_tenure AS (
     SELECT
         e.employee_id,
-        DATE_TRUNC('quarter', e.hire_date)::DATE                      AS hire_cohort_quarter,
-        COALESCE(e.termination_date, DATE '2025-12-31') - e.hire_date AS tenure_days,
-        DATE '2025-12-31' - e.hire_date                               AS observable_days
+        DATE_TRUNC('quarter', e.hire_date)::DATE                 AS hire_cohort_quarter,
+        COALESCE(e.termination_date, p.as_of_date) - e.hire_date AS tenure_days,
+        p.as_of_date - e.hire_date                               AS observable_days
     FROM fact_employees e
+    CROSS JOIN params p
 )
 SELECT
     hire_cohort_quarter,
@@ -135,6 +139,7 @@ SELECT
           / NULLIF(SUM(CASE WHEN observable_days >= 365 THEN 1 ELSE 0 END), 0), 2) AS retention_12m_pct
 FROM employee_tenure
 GROUP BY hire_cohort_quarter
+HAVING SUM(CASE WHEN observable_days >= 90 THEN 1 ELSE 0 END) >= 20
 ORDER BY hire_cohort_quarter;
 ```
 
@@ -146,9 +151,30 @@ ORDER BY hire_cohort_quarter;
 
 | Script SQL | Técnicas & Lógica de Negócio |
 | :--- | :--- |
+| [`00_schema_and_load.sql`](./sql/00_schema_and_load.sql) | **DDL** do Star Schema (`dim_*` e `fact_*` com chaves PK/FK) e carga via `\copy` no PostgreSQL |
 | [`01_funnel_and_bottlenecks.sql`](./sql/01_funnel_and_bottlenecks.sql) | **CTEs** encadeadas, `FIRST_VALUE()`, `LAG()` para conversão etapa a etapa, `PERCENTILE_CONT(0.5)` para mediana de tempo, `SUM() OVER (PARTITION BY ...)` |
-| [`02_hiring_sla_and_recruiters.sql`](./sql/02_hiring_sla_and_recruiters.sql) | Cálculo de variância de SLA, avaliação de desempenho de recrutadores, quartis com `NTILE(4)`, ranking com `DENSE_RANK()` |
-| [`03_retention_cohorts.sql`](./sql/03_retention_cohorts.sql) | Análise de **retenção em 3, 6 e 12 meses** com elegibilidade temporal (`observable_days >= 90/180/365`), aritmética de datas e segmentação multidimensional |
-| [`04_analytical_views.sql`](./sql/04_analytical_views.sql) | Views reutilizáveis para BI (`vw_recruitment_funnel_summary`, `vw_recruiter_sla_scorecard`, `vw_retention_cohort_matrix`) |
+| [`02_hiring_sla_and_recruiters.sql`](./sql/02_hiring_sla_and_recruiters.sql) | Cálculo de variância de SLA, avaliação de desempenho de recrutadores, quartis com `NTILE(4)`, ranking com `DENSE_RANK()` (`NULLS LAST`) |
+| [`03_retention_cohorts.sql`](./sql/03_retention_cohorts.sql) | Análise de **retenção em 3, 6 e 12 meses** com elegibilidade temporal (`observable_days >= 90/180/365`), CTE `params` e segmentação multidimensional |
+| [`04_analytical_views.sql`](./sql/04_analytical_views.sql) | Views reutilizáveis para BI (`vw_recruitment_funnel_summary`, `vw_recruiter_sla_scorecard`, `vw_retention_cohort_matrix` com denominadores `eligible_*`) |
 
 - **Dicionário de Dados:** [`docs/data_dictionary.md`](./docs/data_dictionary.md)
+
+---
+
+## 4. Como Reproduzir
+
+### Opção A — Execução Local 1-Clique via DuckDB (Sem Servidor de Banco)
+```bash
+pip install duckdb pandas
+python python/run_sql_duckdb.py
+```
+
+### Opção B — PostgreSQL (`psql`)
+```bash
+psql -d people_analytics -f sql/00_schema_and_load.sql
+# Descomente e execute os comandos \copy em 00_schema_and_load.sql e rode:
+psql -d people_analytics -f sql/01_funnel_and_bottlenecks.sql
+psql -d people_analytics -f sql/02_hiring_sla_and_recruiters.sql
+psql -d people_analytics -f sql/03_retention_cohorts.sql
+psql -d people_analytics -f sql/04_analytical_views.sql
+```

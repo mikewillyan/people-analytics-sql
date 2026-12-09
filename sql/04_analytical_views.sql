@@ -43,19 +43,26 @@ GROUP BY 1, 2, 3, 4;
 
 
 CREATE OR REPLACE VIEW vw_retention_cohort_matrix AS
+WITH params AS (
+    SELECT DATE '2025-12-31' AS as_of_date
+)
 SELECT
     DATE_TRUNC('quarter', e.hire_date)::DATE AS hire_cohort_quarter,
     r.role_family,
     a.source_channel,
     e.behavioral_profile,
     COUNT(*) AS hires,
-    SUM(CASE WHEN DATE '2025-12-31' - e.hire_date >= 90
-              AND COALESCE(e.termination_date, DATE '2025-12-31') - e.hire_date >= 90 THEN 1 ELSE 0 END) AS retained_3m,
-    SUM(CASE WHEN DATE '2025-12-31' - e.hire_date >= 180
-              AND COALESCE(e.termination_date, DATE '2025-12-31') - e.hire_date >= 180 THEN 1 ELSE 0 END) AS retained_6m,
-    SUM(CASE WHEN DATE '2025-12-31' - e.hire_date >= 365
-              AND COALESCE(e.termination_date, DATE '2025-12-31') - e.hire_date >= 365 THEN 1 ELSE 0 END) AS retained_12m
+    SUM(CASE WHEN p.as_of_date - e.hire_date >= 90 THEN 1 ELSE 0 END) AS eligible_3m,
+    SUM(CASE WHEN p.as_of_date - e.hire_date >= 90
+              AND COALESCE(e.termination_date, p.as_of_date) - e.hire_date >= 90 THEN 1 ELSE 0 END) AS retained_3m,
+    SUM(CASE WHEN p.as_of_date - e.hire_date >= 180 THEN 1 ELSE 0 END) AS eligible_6m,
+    SUM(CASE WHEN p.as_of_date - e.hire_date >= 180
+              AND COALESCE(e.termination_date, p.as_of_date) - e.hire_date >= 180 THEN 1 ELSE 0 END) AS retained_6m,
+    SUM(CASE WHEN p.as_of_date - e.hire_date >= 365 THEN 1 ELSE 0 END) AS eligible_12m,
+    SUM(CASE WHEN p.as_of_date - e.hire_date >= 365
+              AND COALESCE(e.termination_date, p.as_of_date) - e.hire_date >= 365 THEN 1 ELSE 0 END) AS retained_12m
 FROM fact_employees e
+CROSS JOIN params p
 JOIN fact_applications a ON e.application_id = a.application_id
 JOIN dim_requisitions r  ON e.req_id = r.req_id
 GROUP BY 1, 2, 3, 4;

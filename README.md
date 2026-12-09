@@ -113,13 +113,17 @@ ORDER BY sla_adherence_pct ASC;
 <summary>🔍 View SQL Query — 3-, 6-, and 12-Month Retention Cohorts</summary>
 
 ```sql
-WITH employee_tenure AS (
+WITH params AS (
+    SELECT DATE '2025-12-31' AS as_of_date
+),
+employee_tenure AS (
     SELECT
         e.employee_id,
-        DATE_TRUNC('quarter', e.hire_date)::DATE                      AS hire_cohort_quarter,
-        COALESCE(e.termination_date, DATE '2025-12-31') - e.hire_date AS tenure_days,
-        DATE '2025-12-31' - e.hire_date                               AS observable_days
+        DATE_TRUNC('quarter', e.hire_date)::DATE                 AS hire_cohort_quarter,
+        COALESCE(e.termination_date, p.as_of_date) - e.hire_date AS tenure_days,
+        p.as_of_date - e.hire_date                               AS observable_days
     FROM fact_employees e
+    CROSS JOIN params p
 )
 SELECT
     hire_cohort_quarter,
@@ -135,6 +139,7 @@ SELECT
           / NULLIF(SUM(CASE WHEN observable_days >= 365 THEN 1 ELSE 0 END), 0), 2) AS retention_12m_pct
 FROM employee_tenure
 GROUP BY hire_cohort_quarter
+HAVING SUM(CASE WHEN observable_days >= 90 THEN 1 ELSE 0 END) >= 20
 ORDER BY hire_cohort_quarter;
 ```
 
@@ -146,9 +151,30 @@ ORDER BY hire_cohort_quarter;
 
 | SQL Script | Key Techniques & Business Logic |
 | :--- | :--- |
+| [`00_schema_and_load.sql`](./sql/00_schema_and_load.sql) | Star-schema **DDL** (`dim_*` & `fact_*` tables with PK/FK constraints) and PostgreSQL `\copy` loader |
 | [`01_funnel_and_bottlenecks.sql`](./sql/01_funnel_and_bottlenecks.sql) | Chained **CTEs**, `FIRST_VALUE()`, `LAG()` step conversion, `PERCENTILE_CONT(0.5)` median stage dwell time, `SUM() OVER (PARTITION BY ...)` drop-off share |
-| [`02_hiring_sla_and_recruiters.sql`](./sql/02_hiring_sla_and_recruiters.sql) | SLA variance calculation, **1-on-1 Recruiter Scorecard**, `NTILE(4)` workload quartiles, `DENSE_RANK()` SLA ranking |
-| [`03_retention_cohorts.sql`](./sql/03_retention_cohorts.sql) | **3-, 6-, and 12-month cohort** eligibility gates (`observable_days >= 90/180/365`), date arithmetic, multi-dimensional channel & behavioral segmentation |
-| [`04_analytical_views.sql`](./sql/04_analytical_views.sql) | Reusable BI Views (`vw_recruitment_funnel_summary`, `vw_recruiter_sla_scorecard`, `vw_retention_cohort_matrix`) |
+| [`02_hiring_sla_and_recruiters.sql`](./sql/02_hiring_sla_and_recruiters.sql) | SLA variance calculation, **1-on-1 Recruiter Scorecard**, `NTILE(4)` workload quartiles, `DENSE_RANK()` SLA ranking (`NULLS LAST`) |
+| [`03_retention_cohorts.sql`](./sql/03_retention_cohorts.sql) | **3-, 6-, and 12-month cohort** eligibility gates (`observable_days >= 90/180/365`), centralized `params` CTE, multi-dimensional channel & behavioral segmentation |
+| [`04_analytical_views.sql`](./sql/04_analytical_views.sql) | Reusable BI Views (`vw_recruitment_funnel_summary`, `vw_recruiter_sla_scorecard`, `vw_retention_cohort_matrix` with `eligible_*` denominators) |
 
 - **Data Dictionary:** [`docs/data_dictionary.md`](./docs/data_dictionary.md)
+
+---
+
+## 4. How to Reproduce
+
+### Option A — 1-Click Local Run via DuckDB (No DB Server Required)
+```bash
+pip install duckdb pandas
+python python/run_sql_duckdb.py
+```
+
+### Option B — PostgreSQL (`psql`)
+```bash
+psql -d people_analytics -f sql/00_schema_and_load.sql
+# Uncomment and run the \copy commands in 00_schema_and_load.sql, then execute:
+psql -d people_analytics -f sql/01_funnel_and_bottlenecks.sql
+psql -d people_analytics -f sql/02_hiring_sla_and_recruiters.sql
+psql -d people_analytics -f sql/03_retention_cohorts.sql
+psql -d people_analytics -f sql/04_analytical_views.sql
+```
