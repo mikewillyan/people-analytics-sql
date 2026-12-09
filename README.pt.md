@@ -104,9 +104,9 @@ ORDER BY sla_adherence_pct ASC;
 
 ---
 
-### 3. Retenção por Safra de Contratação (3, 6 e 12 Meses) & Perfil Comportamental
-![Retenção Trimestral por Safra de Contratação](./assets/chart_03_retention_cohorts.png)
-- **Achado:** Entre os grupos de contratação (*cohorts*) já consolidados (`2023–2024`), a **retenção em 3 meses** varia entre `88%–97%`, em **6 meses** entre `83%–92%` e em **12 meses** entre `76%–86%`. Por área, **Data & BI lidera a retenção em 12 meses (`84,50%`)**, enquanto **Field Operations tem a menor (`76,50%`)**. Contratações via *Indicação (Referral)* com perfil `Execution-Driven` (`89,47%` em 12m, nota `3,99` em 90d) e `Analytical` (`88,57%`, nota `3,88`) apresentam os melhores resultados.
+### 3. Retenção por Cohort (3, 6 e 12 Meses) & Perfil Comportamental
+![Retenção Trimestral por Cohort](./assets/chart_03_retention_cohorts.png)
+- **Achado:** Entre os cohorts já consolidados (`2023–2024`), a **retenção em 3 meses** varia entre `88%–97%`, em **6 meses** entre `83%–92%` e em **12 meses** entre `76%–86%`. Por área, **Data & BI lidera a retenção em 12 meses (`84,50%`)**, enquanto **Field Operations tem a menor (`76,50%`)**. Contratações via *Indicação (Referral)* com perfil `Execution-Driven` (`89,47%` em 12m, nota `3,99` em 90d) e `Analytical` (`88,57%`, nota `3,88`) apresentam os melhores resultados.
 - **Ação Recomendada:** Implementar acompanhamentos estruturados de integração (*onboarding*) nos dias `60` e `120` para *Field Operations* e incluir critérios de alinhamento comportamental já na entrevista de RH.
 
 <details>
