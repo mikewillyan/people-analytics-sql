@@ -1,10 +1,3 @@
--- ============================================================================
--- 03_hiring_sla_and_recruiters.sql
--- Hiring SLA Adherence, Time-to-Fill & Recruiter 1-on-1 Performance Scorecard
--- Demonstrates: CTEs, NTILE(), DENSE_RANK(), Case-Based SLA Bucketing
--- ============================================================================
-
--- 1. Hiring SLA Adherence by Role Family & Department
 WITH filled_reqs AS (
     SELECT
         req_id,
@@ -24,18 +17,17 @@ WITH filled_reqs AS (
 SELECT
     role_family,
     department,
-    COUNT(*)                                          AS filled_roles,
-    ROUND(AVG(sla_target_days), 1)                    AS avg_sla_target_days,
-    ROUND(AVG(time_to_fill_days), 1)                  AS avg_time_to_fill_days,
+    COUNT(*)                                           AS filled_roles,
+    ROUND(AVG(sla_target_days), 1)                     AS avg_sla_target_days,
+    ROUND(AVG(time_to_fill_days), 1)                   AS avg_time_to_fill_days,
     ROUND(AVG(time_to_fill_days - sla_target_days), 1) AS avg_sla_variance_days,
-    ROUND(100.0 * SUM(met_sla) / COUNT(*), 2)         AS sla_adherence_pct,
-    ROUND(SUM(budget_eur), 2)                         AS total_budget_managed_eur
+    ROUND(100.0 * SUM(met_sla) / COUNT(*), 2)          AS sla_adherence_pct,
+    ROUND(SUM(budget_eur), 2)                          AS total_budget_managed_eur
 FROM filled_reqs
 GROUP BY role_family, department
 ORDER BY sla_adherence_pct ASC;
 
 
--- 2. Recruiter Performance Scorecard (1-on-1 Review Metrics + Workload Quartiles)
 WITH recruiter_stats AS (
     SELECT
         rec.recruiter_id,

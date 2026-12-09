@@ -1,8 +1,3 @@
--- ============================================================================
--- 05_analytical_views.sql
--- Reusable Views for BI Dashboards & People Analytics Reporting
--- ============================================================================
-
 CREATE OR REPLACE VIEW vw_recruitment_funnel_summary AS
 WITH stage_counts AS (
     SELECT
